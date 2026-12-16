@@ -1,4 +1,4 @@
-package com.io.github.cawodevelopment.order_service;
+package com.io.github.cawodevelopment.order_service.entities;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
@@ -12,6 +12,6 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "cart_items")
-public class CartItem {
+@Table(name = "carts")
+public class Cart {
 }

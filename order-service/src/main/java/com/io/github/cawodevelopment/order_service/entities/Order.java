@@ -1,4 +1,4 @@
-package com.io.github.cawodevelopment.order_service;
+package com.io.github.cawodevelopment.order_service.entities;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
