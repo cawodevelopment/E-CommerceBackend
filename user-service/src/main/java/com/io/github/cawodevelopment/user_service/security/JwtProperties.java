@@ -14,7 +14,7 @@ public record JwtProperties(
 ) {
     public JwtProperties {
         if (accessTokenTtl == null) {
-            accessTokenTtl = Duration.ofMinutes(15);
+            accessTokenTtl = Duration.ofMinutes(60);
         }
         if (issuer == null || issuer.isBlank()) {
             issuer = "user-service";
