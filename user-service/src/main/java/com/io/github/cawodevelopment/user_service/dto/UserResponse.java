@@ -5,7 +5,7 @@ import java.time.LocalDate;
 public record UserResponse(
         Long id,
         String email,
-        String role,
+        com.io.github.cawodevelopment.user_service.entities.@jakarta.validation.constraints.NotNull Role role,
         LocalDate createdDate
 ) {
 }

@@ -1,0 +1,62 @@
+
+package com.io.github.cawodevelopment.catalog_service;
+
+import com.io.github.cawodevelopment.catalog_service.dto.ProductCreateRequest;
+import com.io.github.cawodevelopment.catalog_service.dto.ProductResponse;
+import com.io.github.cawodevelopment.catalog_service.dto.ProductUpdateRequest;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class CatalogService {
+
+    private final CatalogRepository catalogRepository;
+    private final ProductMapper productMapper;
+
+    public CatalogService(CatalogRepository catalogRepository, ProductMapper productMapper) {
+        this.catalogRepository = catalogRepository;
+        this.productMapper = productMapper;
+    }
+
+    public List<ProductResponse> getAllProducts() {
+        return catalogRepository.findAll()
+                .stream()
+                .map(productMapper::toProductResponse)
+                .toList();
+    }
+
+    public ProductResponse getProductById(Long id) {
+        Product product = catalogRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Product not found"));
+
+        return productMapper.toProductResponse(product);
+    }
+
+    public ProductResponse addProduct(ProductCreateRequest request) {
+        Product product = productMapper.createRequestToProduct(request);
+
+        Product savedProduct = catalogRepository.save(product);
+
+        return productMapper.toProductResponse(savedProduct);
+    }
+
+    public ProductResponse updateProduct(Long id, ProductUpdateRequest request) {
+        Product product = catalogRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Product not found"));
+
+        Product updatedProduct = productMapper.updateRequestToProduct(product, request);
+
+        catalogRepository.save(updatedProduct);
+
+        return productMapper.toProductResponse(updatedProduct);
+    }
+
+    public void deleteProduct(Long id) {
+        if (!catalogRepository.existsById(id)) {
+            throw new RuntimeException("Product not found");
+        }
+
+        catalogRepository.deleteById(id);
+    }
+}

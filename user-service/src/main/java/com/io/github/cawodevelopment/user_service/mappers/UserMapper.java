@@ -7,6 +7,8 @@ import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
 
+import static com.io.github.cawodevelopment.user_service.entities.Role.USER;
+
 @Component
 public class UserMapper {
 
@@ -23,7 +25,7 @@ public class UserMapper {
         User user = new User();
         user.setEmail(request.email());
         user.setPassword(encodedPassword);
-        user.setRole("USER");
+        user.setRole(USER);
         user.setCreatedDate(LocalDate.now());
         return user;
     }

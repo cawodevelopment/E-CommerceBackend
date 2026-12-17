@@ -1,6 +1,8 @@
 package com.io.github.cawodevelopment.user_service.entities;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -19,13 +21,17 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(unique = true, nullable = false)
+    @Column(unique = true)
+    @NotNull
+    @Email
     private String email;
 
-    @Column(nullable = false)
+    @NotNull
     private String password;
 
-    private String role;
+    @NotNull
+    @Enumerated(EnumType.STRING)
+    private Role role;
 
     private LocalDate createdDate;
 }
