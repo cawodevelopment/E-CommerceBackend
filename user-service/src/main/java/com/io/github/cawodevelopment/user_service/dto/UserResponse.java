@@ -1,0 +1,11 @@
+package com.io.github.cawodevelopment.user_service.dto;
+
+import java.time.LocalDate;
+
+public record UserResponse(
+        Long id,
+        String email,
+        String role,
+        LocalDate createdDate
+) {
+}

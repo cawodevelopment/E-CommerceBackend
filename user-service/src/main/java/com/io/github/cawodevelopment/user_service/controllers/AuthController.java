@@ -1,20 +1,35 @@
 package com.io.github.cawodevelopment.user_service.controllers;
 
+import com.io.github.cawodevelopment.user_service.dto.AuthResponse;
+import com.io.github.cawodevelopment.user_service.dto.LoginRequest;
+import com.io.github.cawodevelopment.user_service.dto.RegisterRequest;
+import com.io.github.cawodevelopment.user_service.services.AuthService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
-import java.util.Map;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
 
-    @GetMapping("/health")
-    public ResponseEntity<Map<String, Object>> getHealthCheck() {
+    private final AuthService authService;
+
+    public AuthController(AuthService authService) {
+        this.authService = authService;
+    }
+
+    @PostMapping("/register")
+    public ResponseEntity<AuthResponse> registerUser(@Valid @RequestBody RegisterRequest registerRequest) {
         return ResponseEntity
-                .status(200)
-                .body(Map.of("status", "UP"));
+                .status(HttpStatus.CREATED)
+                .body(authService.registerUser(registerRequest));
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<AuthResponse> loginUser(@Valid @RequestBody LoginRequest loginRequest) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(authService.loginUser(loginRequest));
     }
 }

@@ -6,3 +6,12 @@ spring:
     username: ${POSTGRES_USER:postgres}
     password: ${POSTGRES_PASSWORD:change-me}
     driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+
+jwt:
+  private-key-location: ${JWT_PRIVATE_KEY_LOCATION:file:../keys/private.pem}
+  public-key-location: ${SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_PUBLIC_KEY_LOCATION:file:../keys/public.pem}
+  access-token-ttl: ${JWT_ACCESS_TOKEN_TTL:PT15M}
+  issuer: user-service
