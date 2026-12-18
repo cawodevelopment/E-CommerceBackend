@@ -4,9 +4,10 @@ package com.io.github.cawodevelopment.catalog_service;
 import com.io.github.cawodevelopment.catalog_service.dto.ProductCreateRequest;
 import com.io.github.cawodevelopment.catalog_service.dto.ProductResponse;
 import com.io.github.cawodevelopment.catalog_service.dto.ProductUpdateRequest;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
 
 @Service
 public class CatalogService {
@@ -19,11 +20,9 @@ public class CatalogService {
         this.productMapper = productMapper;
     }
 
-    public List<ProductResponse> getAllProducts() {
-        return catalogRepository.findAll()
-                .stream()
-                .map(productMapper::toProductResponse)
-                .toList();
+    public Page<ProductResponse> getAllProducts(Pageable pageable) {
+        return catalogRepository.findAll(pageable)
+                .map(productMapper::toProductResponse);
     }
 
     public ProductResponse getProductById(Long id) {

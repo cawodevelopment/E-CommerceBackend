@@ -1,9 +1,9 @@
-package com.io.github.cawodevelopment.inventory_service;
+package com.io.github.cawodevelopment.payment_service;
 
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/inventory")
-public class InventoryController {
+@RequestMapping("/internal/payments")
+public class PaymentController {
 }

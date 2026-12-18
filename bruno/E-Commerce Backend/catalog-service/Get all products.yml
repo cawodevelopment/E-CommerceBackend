@@ -6,7 +6,9 @@ info:
 http:
   method: GET
   url: localhost:8080/api/products
-  auth: inherit
+  auth:
+    type: bearer
+    token: eyJhbGciOiJSUzI1NiJ9.eyJpc3MiOiJ1c2VyLXNlcnZpY2UiLCJzdWIiOiIxIiwiZW1haWwiOiJhZG1pbkBleGFtcGxlLmNvbSIsInJvbGUiOiJBRE1JTiIsImlhdCI6MTc5NzUzMTg3MCwiZXhwIjoxNzk3NTMyNzcwfQ.X67JuIHNtS8AlOQmbUHWWbkk1v2g0Zr15HG1eA0QpmpLOWtAw6igcos37w58J9zkoO8ijOAe6PONemYWvJt4fzuOjBmLAjFjBIkb3sg8A-a6qWJqaCcsz7i9ef2Z7xyb6sGfEaYjCUY6IpAlsL6rHqCoKVDcaJzyuWWFctV-2pG72y9VlFVXBv6IEwK3y0oe2EEeWPmgENAgBUAwydETtZze4ujj1NZD9nvmpbqvJMg3BOxl7aAV3-rppoMCfcOYxe_4eij--_IBvmTvXtUprqO0NFyHcITpsx2VCTcEcACHTrk_ZphQDUV5jMm0Q2Kq__cTL1haqUQwgghCnJhxtQ
 
 settings:
   encodeUrl: true

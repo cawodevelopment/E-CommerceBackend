@@ -5,9 +5,10 @@ import com.io.github.cawodevelopment.catalog_service.dto.ProductResponse;
 import com.io.github.cawodevelopment.catalog_service.dto.ProductUpdateRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/products")
@@ -20,10 +21,10 @@ public class CatalogController {
     }
 
     @GetMapping
-    public ResponseEntity<List<ProductResponse>> getAllProducts() {
+    public ResponseEntity<Page<ProductResponse>> getAllProducts(Pageable pageable) {
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(catalogService.getAllProducts());
+                .body(catalogService.getAllProducts(pageable));
     }
 
     @GetMapping("/{id}")

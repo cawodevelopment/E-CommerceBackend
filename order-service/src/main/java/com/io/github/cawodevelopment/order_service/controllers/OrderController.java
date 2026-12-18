@@ -1,9 +1,7 @@
 package com.io.github.cawodevelopment.order_service.controllers;
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
@@ -11,10 +9,24 @@ import java.util.Map;
 @RequestMapping("/api/orders")
 public class OrderController {
 
-    @GetMapping("/health")
-    public ResponseEntity<Map<String, Object>> getHealthCheck() {
+    @GetMapping
+    public ResponseEntity<String> getAllOrders() {
         return ResponseEntity
                 .status(200)
-                .body(Map.of("status", "UP"));
+                .body("orders");
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<String> getOrderById(@PathVariable String id) {
+        return ResponseEntity
+                .status(200)
+                .body("orders");
+    }
+
+    @PostMapping("/checkout")
+    public ResponseEntity<String> runCheckout() {
+        return ResponseEntity
+                .status(200)
+                .body("orders");
     }
 }
