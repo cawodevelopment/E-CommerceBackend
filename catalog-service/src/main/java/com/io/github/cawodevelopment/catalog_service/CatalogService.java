@@ -27,7 +27,7 @@ public class CatalogService {
 
     public ProductResponse getProductById(Long id) {
         Product product = catalogRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Product not found"));
+                .orElseThrow(() -> new RuntimeException("Product with ID " + id + " was not found"));
 
         return productMapper.toProductResponse(product);
     }
@@ -42,7 +42,7 @@ public class CatalogService {
 
     public ProductResponse updateProduct(Long id, ProductUpdateRequest request) {
         Product product = catalogRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Product not found"));
+                .orElseThrow(() -> new RuntimeException("Product with ID " + id + " was not found"));
 
         Product updatedProduct = productMapper.updateRequestToProduct(product, request);
 
@@ -53,7 +53,7 @@ public class CatalogService {
 
     public void deleteProduct(Long id) {
         if (!catalogRepository.existsById(id)) {
-            throw new RuntimeException("Product not found");
+            throw new RuntimeException("Product with ID " + id + " was not found");
         }
 
         catalogRepository.deleteById(id);

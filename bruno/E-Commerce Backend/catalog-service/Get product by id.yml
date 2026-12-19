@@ -5,8 +5,10 @@ info:
 
 http:
   method: GET
-  url: localhost:8080/api/products/{id}
-  auth: inherit
+  url: localhost:8080/api/products/1
+  auth:
+    type: bearer
+    token: eyJhbGciOiJSUzI1NiJ9.eyJpc3MiOiJ1c2VyLXNlcnZpY2UiLCJzdWIiOiIxIiwiZW1haWwiOiJhZG1pbkBleGFtcGxlLmNvbSIsInJvbGUiOiJBRE1JTiIsImlhdCI6MTc5NzY4NzU0NywiZXhwIjoxNzk3Njg4NDQ3fQ.Q39p3dfSWRSnHkM48TmjgdXSoHS0WE-0FJfPiTlwKOPYY1GxYH116VlkSxaeX-IWUnwELpgBBMctV2qKI2tiyA8qQ5r5h1WLr0-KBnl8Wt0QZ3HVzy7Fjgbs62MMeXOZTPnSXs4LCNVsibuc6fyFrBS78DcYrPsZGWoYn-wR8_G9vJFAHT2hr_mUWC_1KTHoj4jGOVK3RVMiyU1tDwYoTzpF-bjHt6QHI_QMD6b0FeFgtQFc_ub0Iir4BRCAXMD2n0QP9AmVDWnYLB6g4XMBdgy7mbuIqUM2IsnGU_WiKqa9Fkbz__Glk2Urs5ELYBLgl4CFzNwPruKjmkHk2_pw5A
 
 settings:
   encodeUrl: true
