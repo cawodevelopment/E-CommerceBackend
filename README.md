@@ -1,1 +1,1 @@
-![System Design](image.png)
+![System Design](system_design.png)
