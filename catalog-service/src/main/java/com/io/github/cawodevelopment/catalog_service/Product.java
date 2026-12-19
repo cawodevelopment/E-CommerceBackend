@@ -27,20 +27,19 @@ public class Product {
 
     private String description;
 
-    @Column(name = "price_cents")
-    @NotNull
-    @Positive
+    @Column(name = "price_cents", nullable = false)
     private int priceCents;
 
-    @NotNull
+    @Column(nullable = false)
     private String currency;
 
+    @Column(nullable = false)
     private boolean active;
 
-    @Column(name = "created_at")
+    @Column(name = "created_at", nullable = false)
     private LocalDate createdAt;
 
-    @Column(name = "updated_at")
+    @Column(name = "updated_at", nullable = false)
     private LocalDate updatedAt;
 
 }
