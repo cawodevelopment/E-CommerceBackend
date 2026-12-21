@@ -1,4 +1,4 @@
-# E-Commerce Backend
+# E-Commerce Backend Microservices
 
 A small e-commerce backend built as a set of independently deployable services. The project was completed to practice developing microservices and applying basic system design concepts, including service boundaries, API gateway routing, asymmetric JWT authentication, and data ownership.
 
