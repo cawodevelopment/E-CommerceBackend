@@ -1,17 +1,27 @@
 package com.io.github.cawodevelopment.payment_service;
 
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.RequestBody;
+import com.io.github.cawodevelopment.payment_service.dto.PaymentRequest;
+import com.io.github.cawodevelopment.payment_service.dto.PaymentResponse;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/internal/payments")
 public class PaymentController {
 
-    @PostMapping
-    public String makePayment(@Valid @RequestBody PaymentRequest request) {
-        return "Payment made.";
+    private final PaymentService paymentService;
+
+    public PaymentController(PaymentService paymentService) {
+        this.paymentService = paymentService;
     }
+
+    @PostMapping
+    public ResponseEntity<PaymentResponse> makePayment(@Valid @RequestBody PaymentRequest request) {
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(paymentService.makePayment(request));
+    }
+
 }

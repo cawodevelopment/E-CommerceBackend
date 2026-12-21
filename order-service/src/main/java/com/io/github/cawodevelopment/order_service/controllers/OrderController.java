@@ -12,6 +12,8 @@ import com.io.github.cawodevelopment.order_service.security.CustomUserDetails;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import com.io.github.cawodevelopment.order_service.services.OrderService.CheckoutException;
 
 @RestController
 @RequestMapping("/api/orders")
@@ -38,9 +40,18 @@ public class OrderController {
     }
 
     @PostMapping("/checkout")
-    public ResponseEntity<OrderResponse> runCheckout(@AuthenticationPrincipal CustomUserDetails user, HttpServletRequest servletRequest, @Valid @RequestBody CheckoutRequest request) {
-        return ResponseEntity
-                .status(200)
-                .body(orderService.runCheckout(user.getUserId(), servletRequest.getHeader(HttpHeaders.AUTHORIZATION), request));
+    public ResponseEntity<?> runCheckout(@AuthenticationPrincipal CustomUserDetails user, HttpServletRequest servletRequest, @Valid @RequestBody CheckoutRequest request) {
+        try {
+            return ResponseEntity.status(HttpStatus.CREATED)
+                    .body(orderService.runCheckout(user.getUserId(), servletRequest.getHeader(HttpHeaders.AUTHORIZATION), request));
+        } catch (CheckoutException failure) {
+            String code = failure.getStatus() == HttpStatus.PAYMENT_REQUIRED
+                    ? "PAYMENT_DECLINED"
+                    : "SERVICE_UNAVAILABLE";
+            return ResponseEntity.status(failure.getStatus())
+                    .body(new CheckoutFailure(failure.getOrderId(), code));
+        }
     }
+
+    private record CheckoutFailure(Long orderId, String code) {}
 }

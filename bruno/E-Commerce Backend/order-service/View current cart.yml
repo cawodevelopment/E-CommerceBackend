@@ -6,7 +6,9 @@ info:
 http:
   method: GET
   url: localhost:8080/api/cart
-  auth: inherit
+  auth:
+    type: bearer
+    token: eyJhbGciOiJSUzI1NiJ9.eyJpc3MiOiJ1c2VyLXNlcnZpY2UiLCJzdWIiOiIyIiwiZW1haWwiOiJ1c2VyQGV4YW1wbGUuY29tIiwicm9sZSI6IlVTRVIiLCJpYXQiOjE3OTc4NzYzOTMsImV4cCI6MTc5Nzg3NzI5M30.nyoNSkrEwpBPe-Vp7gOqrcMhSpWi4JpAcp2TxOJKjmCR6-df-FkPqIVDHIiw64D3WQjFKiiLjnpbWvwCQaS6ZeiROPUmmJ-j4-ITIWfxFzmAGSm-P8u0BnI9saPTg66ygPlFxEqo23BXO5j032xJEPC7TUej3oFzUjB5MUN43feAl40PpGbZIzAHZ6kmhQWzK4Mi_8ku8DzVqjC9SHcFHW-cUmmZBwplHZJo7jZ6DfdPRkjTfOM4PUQJUTsDiolnoEe2hiLKj_1Sb9jdJU2iYP-Jf9DY9KAR2er40-EZ3wnZv8_mPDQWrg_t611Bwh0P_H_6mZDn4PB4Gf0buuugTw
 
 settings:
   encodeUrl: true

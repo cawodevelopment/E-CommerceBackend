@@ -4,6 +4,7 @@ import com.io.github.cawodevelopment.order_service.dto.order.OrderResponse;
 import com.io.github.cawodevelopment.order_service.dto.order.CheckoutRequest;
 import com.io.github.cawodevelopment.order_service.dto.order.PaymentRequest;
 import com.io.github.cawodevelopment.order_service.dto.inventory.ReservationRequest;
+import com.io.github.cawodevelopment.order_service.dto.order.PaymentResult;
 import com.io.github.cawodevelopment.order_service.entities.Order;
 import com.io.github.cawodevelopment.order_service.entities.OrderItem;
 import com.io.github.cawodevelopment.order_service.entities.OrderStatus;
@@ -16,8 +17,11 @@ import com.io.github.cawodevelopment.order_service.repositories.OrderItemReposit
 import com.io.github.cawodevelopment.order_service.repositories.OrderRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientResponseException;
+import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDateTime;
 
 import java.util.List;
@@ -36,9 +40,9 @@ public class OrderService {
 
     public OrderService(OrderRepository orderRepository, CartRepository cartRepository,
                         CartItemRepository cartItemRepository, OrderItemRepository orderItemRepository,
-                        @Value("${payment.service.url:http://localhost:8080}") String paymentServiceUrl,
-                        @Value("${catalog.service.url:http://localhost:8080}") String catalogServiceUrl,
-                        @Value("${inventory.service.url:http://localhost:8080}") String inventoryServiceUrl) {
+                        @Value("${payment.service.url:http://localhost:8084}") String paymentServiceUrl,
+                        @Value("${catalog.service.url:http://localhost:8081}") String catalogServiceUrl,
+                        @Value("${inventory.service.url:http://localhost:8082}") String inventoryServiceUrl) {
         this.orderRepository = orderRepository;
         this.cartRepository = cartRepository;
         this.cartItemRepository = cartItemRepository;
@@ -89,24 +93,93 @@ public class OrderService {
                         .contentType(MediaType.APPLICATION_JSON).body(reservation).retrieve().toBodilessEntity();
                 reserved.add(reservation);
             }
-            restClient.post().uri("/internal/payments").contentType(MediaType.APPLICATION_JSON)
-                    .body(new PaymentRequest(order.getId(), order.getTotalPriceCents(), order.getCurrency(), request.paymentMethodOrDefault()))
-                    .retrieve().toBodilessEntity();
         } catch (RuntimeException failure) {
-            for (ReservationRequest reservation : reserved) {
+            releaseReservations(reserved, bearerToken);
+            failOrder(order, "Inventory reservation failed");
+            throw failure;
+        }
+        PaymentRequest paymentRequest = new PaymentRequest(
+                newOrderId,
+                order.getTotalPriceCents(),
+                order.getCurrency(),
+                request.paymentMethodOrDefault()
+        );
+        PaymentResult result = null;
+        RuntimeException paymentFailure = null;
+        for (int attempt = 0; attempt < 2 && result == null; attempt++) {
+            try {
+                result = restClient.post().uri("/internal/payments").contentType(MediaType.APPLICATION_JSON)
+                        .body(paymentRequest).retrieve().body(PaymentResult.class);
+                if (result == null) {
+                    throw new IllegalStateException("Payment service returned no result");
+                }
+            } catch (RuntimeException failure) { paymentFailure = failure; }
+        }
+        if (result == null) {
+            releaseReservations(reserved, bearerToken);
+            failOrder(order, "Payment service unavailable");
+            throw new CheckoutException(HttpStatus.SERVICE_UNAVAILABLE, newOrderId, "Payment service unavailable");
+        }
+        if ("FAILED".equalsIgnoreCase(result.status())) {
+            releaseReservations(reserved, bearerToken);
+            failOrder(order, result.failureReason() == null ? "Payment declined" : result.failureReason());
+            throw new CheckoutException(HttpStatus.PAYMENT_REQUIRED, newOrderId, "Payment declined");
+        }
+        if (!"SUCCEEDED".equalsIgnoreCase(result.status())) {
+            releaseReservations(reserved, bearerToken);
+            failOrder(order, "Payment service returned an unknown status");
+            throw new CheckoutException(HttpStatus.SERVICE_UNAVAILABLE, newOrderId, "Payment service unavailable");
+        }
+        // Inventory commit is intentionally retried after payment; a paid order must never be failed or released.
+        for (ReservationRequest reservation : reserved) {
+            boolean committed = false;
+            for (int attempt = 0; attempt < 3 && !committed; attempt++) {
                 try {
-                    inventoryClient.post().uri("/internal/reservations/{orderId}/release", reservation.orderId())
+                    inventoryClient.post().uri("/internal/reservations/{orderId}/commit", reservation.orderId())
                             .header(org.springframework.http.HttpHeaders.AUTHORIZATION, bearerToken)
                             .contentType(MediaType.APPLICATION_JSON).body(reservation).retrieve().toBodilessEntity();
+                    committed = true;
                 } catch (RuntimeException ignored) { }
             }
-            throw failure;
+            if (!committed) {
+                System.err.println("CRITICAL: payment succeeded but reservation commit failed for order "
+                        + newOrderId + ", product " + reservation.productId());
+            }
         }
         order.setOrderStatus(OrderStatus.PAID);
         order.setUpdatedAt(LocalDateTime.now());
         order = orderRepository.save(order);
         cartItemRepository.deleteAll(cartItems);
         return toResponse(order);
+    }
+
+    private void releaseReservations(List<ReservationRequest> reservations, String bearerToken) {
+        for (ReservationRequest reservation : reservations) try {
+            inventoryClient.post().uri("/internal/reservations/{orderId}/release", reservation.orderId())
+                    .header(org.springframework.http.HttpHeaders.AUTHORIZATION, bearerToken)
+                    .contentType(MediaType.APPLICATION_JSON).body(reservation).retrieve().toBodilessEntity();
+        } catch (RuntimeException ignored) { }
+    }
+
+    private void failOrder(Order order, String reason) {
+        order.setOrderStatus(OrderStatus.FAILED);
+        order.setFailureReason(reason);
+        order.setUpdatedAt(LocalDateTime.now());
+        orderRepository.save(order);
+    }
+
+    public static class CheckoutException extends RuntimeException {
+        private final HttpStatus status;
+        private final Long orderId;
+
+        public CheckoutException(HttpStatus status, Long orderId, String message) {
+            super(message);
+            this.status = status;
+            this.orderId = orderId;
+        }
+
+        public HttpStatus getStatus() { return status; }
+        public Long getOrderId() { return orderId; }
     }
 
     private OrderResponse toResponse(Order order) {
