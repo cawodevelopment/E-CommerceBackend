@@ -10,10 +10,9 @@ http:
     type: json
     data: |-
       {
-        "email":"callum@example.com",
-        "password":"example123!"
+        "email":"user@example.com",
+        "password":"password123!"
       }
-  auth: inherit
 
 settings:
   encodeUrl: true

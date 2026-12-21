@@ -1,11 +1,15 @@
 package com.io.github.cawodevelopment.user_service.dto;
 
+import com.io.github.cawodevelopment.user_service.entities.Role;
+import jakarta.validation.constraints.NotNull;
+
 import java.time.LocalDate;
 
 public record UserResponse(
         Long id,
         String email,
-        com.io.github.cawodevelopment.user_service.entities.@jakarta.validation.constraints.NotNull Role role,
+        @NotNull
+        Role role,
         LocalDate createdDate
 ) {
 }

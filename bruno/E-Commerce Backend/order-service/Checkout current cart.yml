@@ -6,7 +6,15 @@ info:
 http:
   method: POST
   url: localhost:8080/api/orders/checkout
-  auth: inherit
+  body:
+    type: json
+    data: |-
+      {
+        "paymentMethod":"pm_card_visa"
+      }
+  auth:
+    type: bearer
+    token: eyJhbGciOiJSUzI1NiJ9.eyJpc3MiOiJ1c2VyLXNlcnZpY2UiLCJzdWIiOiIyIiwiZW1haWwiOiJ1c2VyQGV4YW1wbGUuY29tIiwicm9sZSI6IlVTRVIiLCJpYXQiOjE3OTc4NzczOTksImV4cCI6MTc5Nzg3ODI5OX0.YRxaGX1VCRRmBmZnVFWd_Qk3csKlvQaveQvTbN-T_4i_t_hgVNSo6Q--IVA_LRYO9MIa3LlIqlmXVE_4WyX5F-HMyui6DGxXnRZodwfkZFITrWNyQOHaYl6azbLcI_kgsVm2o8f8MwO_cn2RMfa0H3gd1hTzrU8rdJOHlKE78YmWmIhes4p-HcgETQDLeH9SiTYtbKEMTD0tzx4e44W7ayM5VFfgBxd_hYll9PZqxRpBT5im57SdE3ximLA_b-jMwX08A9LL3joE3vhglkMZesF2kTLsi2T7ym4x7oT8LEuwWQF5WbuUKVLzep29U8r5j8TioM-g1esVWrOm55_6-w
 
 settings:
   encodeUrl: true

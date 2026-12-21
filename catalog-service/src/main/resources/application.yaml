@@ -10,6 +10,9 @@ spring:
     hibernate:
       ddl-auto: update
 
+server:
+  port: ${SERVER_PORT:8081}
+
 jwt:
   public-key-location: ${SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_PUBLIC_KEY_LOCATION:file:../keys/public.pem}
   issuer: user-service
